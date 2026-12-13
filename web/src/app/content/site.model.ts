@@ -24,7 +24,10 @@ export interface FooterColumn {
 }
 
 export interface SiteConfig {
-  contactFormEnabled: boolean;
+  /** Google Apps Script web app URL that receives contact messages. Empty while not configured. */
+  contactFormEndpoint: string;
+  /** reCAPTCHA Enterprise site key (public). Empty while not configured. */
+  recaptchaSiteKey: string;
 }
 
 export interface SiteData {

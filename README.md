@@ -34,28 +34,25 @@ GitHub Actions uses the deploy service account `shin-run-deploy@shin-512818.iam.
 
 ## Server and contact form
 
-The container runs `server/server.mjs`, a small Express server. It serves the Angular build and handles `POST /api/contact`, which emails each Contact us message through Gmail SMTP with nodemailer.
+The container runs `server/server.mjs`, a small Express server. It serves the Angular build and `/config.json`, which tells the browser where the Contact us form posts to. The server does not send email itself.
 
-| Setting | Value |
+The form posts straight from the browser to a Google Apps Script web app that emails the recipients. It sends an invisible reCAPTCHA Enterprise token (action `contact`), which the script verifies. Both settings below are public by design. The `RECAPTCHA_API_KEY` is kept only in the Apps Script project properties, never here.
+
+| Env var on Cloud Run | Value |
 |---|---|
-| `SMTP_USER` | The Gmail address that sends the messages |
-| `SMTP_PASS` | A Google app password for that address (needs 2-Step Verification). Store it in Secret Manager. |
-| `CONTACT_TO` | Optional. Comma-separated recipients. Defaults to michal.zeevi@gmail.com, bental4@gmail.com and ishai_r@yahoo.com, as in the old WordPress form. |
+| `CONTACT_FORM_ENDPOINT` | The Apps Script web app URL (`https://script.google.com/macros/s/.../exec`) |
+| `RECAPTCHA_SITE_KEY` | The reCAPTCHA Enterprise site key (`gcloud recaptcha keys list`) |
 
-While `SMTP_USER` or `SMTP_PASS` is missing, `/config.json` returns `{"contactFormEnabled": false}` and the Send button stays disabled. Once both are set on Cloud Run, the form turns on without a new build:
+While either value is missing, `/config.json` returns empty strings and the Send button stays disabled. Once both are set, the form turns on without a new build:
 
 ```bash
-printf '%s' 'APP_PASSWORD' | gcloud secrets create shin-smtp-pass --data-file=- --project shin-512818
-gcloud secrets add-iam-policy-binding shin-smtp-pass --project shin-512818 \
-  --member serviceAccount:1056654439816-compute@developer.gserviceaccount.com \
-  --role roles/secretmanager.secretAccessor
 gcloud run services update shin --region us-central1 --project shin-512818 \
-  --update-env-vars SMTP_USER=sender@gmail.com \
-  --update-secrets SMTP_PASS=shin-smtp-pass:latest
+  --update-env-vars CONTACT_FORM_ENDPOINT=https://script.google.com/macros/s/XXXX/exec,RECAPTCHA_SITE_KEY=6Lxxxx
 ```
 
-Deploys from GitHub Actions keep these settings. Each visitor IP can send up to 5 messages per 10 minutes, and a hidden field drops spam bots.
+Deploys from GitHub Actions keep these settings.
 
+Request and response contract (same as the Women Parliament site): `POST` with `Content-Type: text/plain;charset=utf-8` and a JSON body `{ name, email, phone, subject, message, recaptchaToken }` (limits 120, 200, 40, 200, 5000). Response: `{ "ok": true }` or `{ "ok": false, "error": "captcha" | "rate_limited" | "invalid" | "bad_request" | "server_error" }`. A hidden `website` field drops spam bots. The server sends no Content-Security-Policy; if one is added, allow `https://www.google.com/recaptcha/` and `https://www.gstatic.com/recaptcha/` in `script-src`, `https://www.google.com/recaptcha/` and `https://recaptcha.google.com` in `frame-src`, and `https://script.google.com` and `https://script.googleusercontent.com` in `connect-src`.
 To try the server locally, build the site and run it, then use `npm start` in `web/`. The dev server forwards `/api` and `/config.json` to port 8080:
 
 ```bash

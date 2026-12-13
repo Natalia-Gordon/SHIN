@@ -8,11 +8,11 @@
       <button type="button" class="link-button" (click)="writeAnother()">Send another message</button>
     </div>
   } @else {
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <p class="hint">All fields are required.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()" (focusin)="preloadRecaptcha()" novalidate>
+      <p class="hint">Fields marked * are required.</p>
 
       <div class="field">
-        <label for="cf-name">Name</label>
+        <label for="cf-name">Name *</label>
         <input
           id="cf-name"
           type="text"
@@ -27,7 +27,7 @@
       </div>
 
       <div class="field">
-        <label for="cf-email">Email</label>
+        <label for="cf-email">Email *</label>
         <input
           id="cf-email"
           type="email"
@@ -42,17 +42,42 @@
       </div>
 
       <div class="field">
+        <label for="cf-phone">Phone</label>
+        <input
+          id="cf-phone"
+          type="tel"
+          formControlName="phone"
+          autocomplete="tel"
+          [attr.aria-invalid]="invalid('phone')"
+          [attr.aria-describedby]="invalid('phone') ? 'cf-phone-error' : null"
+        />
+        @if (invalid('phone')) {
+          <span class="error" id="cf-phone-error">Please enter a valid phone number.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="cf-subject">Subject *</label>
+        <input
+          id="cf-subject"
+          type="text"
+          formControlName="subject"
+          [attr.aria-invalid]="invalid('subject')"
+          [attr.aria-describedby]="invalid('subject') ? 'cf-subject-error' : null"
+        />
+        @if (invalid('subject')) {
+          <span class="error" id="cf-subject-error">Please enter a subject.</span>
+        }
+      </div>
+
+      <div class="field">
         <label for="cf-message">Message</label>
         <textarea
           id="cf-message"
           rows="6"
           formControlName="message"
           [attr.aria-invalid]="invalid('message')"
-          [attr.aria-describedby]="invalid('message') ? 'cf-message-error' : null"
         ></textarea>
-        @if (invalid('message')) {
-          <span class="error" id="cf-message-error">Please write a message.</span>
-        }
       </div>
 
       <div class="honeypot" aria-hidden="true">
@@ -62,6 +87,16 @@
 
       @if (state() === 'error') {
         <p class="notice notice--error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      @if (enabled()) {
+        <p class="recaptcha-note">
+          This site is protected by reCAPTCHA, and the Google
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+          and
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+          apply.
+        </p>
       }
 
       <div class="actions">

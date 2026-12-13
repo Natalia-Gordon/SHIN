@@ -19,9 +19,9 @@ export class ContentService {
    */
   readonly site$: Observable<SiteData> = this.loadSite().pipe(shareReplay(1));
 
-  /** Served by server/server.mjs; the form is enabled once Gmail SMTP is configured on Cloud Run. */
+  /** Served by server/server.mjs; the form is enabled once CONTACT_FORM_ENDPOINT and RECAPTCHA_SITE_KEY are set on Cloud Run. */
   readonly config$: Observable<SiteConfig> = this.http.get<SiteConfig>('config.json').pipe(
-    catchError(() => of({ contactFormEnabled: false })),
+    catchError(() => of({ contactFormEndpoint: '', recaptchaSiteKey: '' })),
     shareReplay(1),
   );
 

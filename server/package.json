@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Serves the SHIN Angular site and sends Contact us messages through Gmail SMTP.",
+  "description": "Serves the SHIN Angular site and serves runtime config for the Contact us form.",
   "scripts": {
     "start": "node server.mjs"
   },
@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "compression": "^1.8.2",
-    "express": "^5.3.0",
-    "nodemailer": "^10.3.1"
+    "express": "^5.3.0"
   }
 }

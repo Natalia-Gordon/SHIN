@@ -325,3 +325,8 @@ img {
     margin: 0 0 1rem;
   }
 }
+
+/* reCAPTCHA badge is hidden; the form shows Google's required privacy/terms notice instead. */
+.grecaptcha-badge {
+  visibility: hidden;
+}

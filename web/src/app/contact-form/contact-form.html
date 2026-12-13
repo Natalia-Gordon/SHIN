@@ -2,7 +2,7 @@
   <h2 id="contact-form-heading">Write to SHIN</h2>
 
   @if (state() === 'sent') {
-    <div class="notice notice--success" role="status">
+    <div #successNotice class="notice notice--success" role="status" tabindex="-1">
       <strong>Thank you! Your message was sent.</strong>
       <span>We will get back to you soon.</span>
       <button type="button" class="link-button" (click)="writeAnother()">Send another message</button>

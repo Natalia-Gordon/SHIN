@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ContentService } from '../content/content.service';
@@ -39,6 +39,7 @@ export class ContactForm {
   private readonly siteKey = computed(() => this.config()?.recaptchaSiteKey ?? '');
   protected readonly enabled = computed(() => !!this.endpoint() && !!this.siteKey());
   protected readonly state = signal<SendState>('idle');
+  private readonly successNotice = viewChild<ElementRef<HTMLElement>>('successNotice');
   protected readonly errorMessage = signal(DEFAULT_ERROR);
   protected readonly submitted = signal(false);
 
@@ -51,6 +52,17 @@ export class ContactForm {
     // Honeypot: hidden from people, filled in by spam bots
     website: [''],
   });
+
+  constructor() {
+    // The form is replaced by a shorter thank-you box, so bring it into view (below the sticky
+    // header) and move focus to it for keyboard and screen reader users.
+    effect(() => {
+      const notice = this.successNotice()?.nativeElement;
+      if (!notice) return;
+      notice.scrollIntoView({ block: 'center' });
+      notice.focus({ preventScroll: true });
+    });
+  }
 
   protected invalid(control: 'name' | 'email' | 'phone' | 'subject' | 'message'): boolean {
     const field = this.form.controls[control];

@@ -118,6 +118,8 @@ button[type='submit']:disabled {
 }
 
 .notice--success {
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+  outline: none;
   display: grid;
   gap: 0.3rem;
   padding: 0.9rem 1rem;
